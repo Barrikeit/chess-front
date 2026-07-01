@@ -1,0 +1,187 @@
+package dev.barrikeit.chess.ui.games.controller
+
+import dev.barrikeit.chess.domain.model.board.Position
+import dev.barrikeit.chess.domain.model.board.Square
+import dev.barrikeit.chess.domain.model.moves.BoardMove
+import dev.barrikeit.chess.domain.model.moves.Promotion
+import dev.barrikeit.chess.domain.model.moves.targetPositions
+import dev.barrikeit.chess.domain.model.pieces.Piece
+import dev.barrikeit.chess.domain.model.pieces.Queen
+import dev.barrikeit.chess.domain.model.pieces.Side
+import dev.barrikeit.chess.ui.games.states.GameMetaData
+import dev.barrikeit.chess.ui.games.states.GameScreenState
+import dev.barrikeit.chess.ui.games.states.GameSnapshotState
+import dev.barrikeit.chess.ui.games.states.PromotionState
+import timber.log.Timber
+
+class GameController(
+    val getGameScreenState: () -> GameScreenState,
+    val setGameScreenState: ((GameScreenState) -> Unit)? = null,
+) {
+    private val gameScreenState: GameScreenState
+        get() = getGameScreenState()
+
+    private val gameSnapshotState: GameSnapshotState
+        get() = gameScreenState.gameState.currentSnapshotState
+
+    val toMove: Side
+        get() = gameSnapshotState.turn
+
+    fun reset(
+        gameSnapshotState: GameSnapshotState = GameSnapshotState(),
+        gameMetaData: GameMetaData = GameMetaData.createWithDefaults()
+    ) {
+        setGameScreenState?.invoke(
+            GameScreenEventHandler(gameScreenState, GameScreenEvent.ResetTo(gameSnapshotState, gameMetaData))
+        )
+    }
+
+    private fun square(position: Position): Square =
+        gameSnapshotState.board[position]
+
+    private fun Position.hasOwnPiece() =
+        square(this).hasPiece(gameSnapshotState.turn)
+
+    fun onClick(position: Position) {
+        if (gameSnapshotState.gameStatus != GameStatus.IN_PROGRESS)
+            return
+        // While browsing history (not at the latest move) the board is read-only.
+        if (gameScreenState.gameState.hasNextIndex)
+            return
+        if (position.hasOwnPiece()) {
+            toggleSelectPosition(position)
+        } else if (canMoveTo(position)) {
+            val selectedPosition = gameScreenState.gameUiState.selectedPosition
+            requireNotNull(selectedPosition)
+            applyMove(selectedPosition, position)
+        }
+    }
+
+    private fun toggleSelectPosition(position: Position) {
+        setGameScreenState?.invoke(
+            GameScreenEventHandler(gameScreenState, GameScreenEvent.ToggleSelectPosition(position))
+        )
+    }
+
+    private fun canMoveTo(position: Position) =
+        position in gameScreenState.gameUiState.possibleMoves().targetPositions()
+
+    fun applyMove(from: Position, to: Position) {
+        val boardMove = findBoardMove(from, to) ?: return
+        applyMove(boardMove)
+    }
+
+    private fun applyMove(boardMove: BoardMove) {
+        setGameScreenState?.invoke(
+            GameScreenEventHandler(gameScreenState, GameScreenEvent.ApplyMove(boardMove))
+        )
+    }
+
+    fun moves(): List<BoardMove> {
+        return gameSnapshotState.board.pieces.values.flatMap { piece ->
+            piece.pseudoLegalMoves(gameSnapshotState, false)
+        }
+    }
+
+    fun moves(side: Side): List<BoardMove> {
+        return moves().filter { it.piece.side == side }
+    }
+
+    private fun findBoardMove(from: Position, to: Position): BoardMove? {
+        val legalMoves = gameSnapshotState
+            .legalMovesFrom(from)
+            .filter { it.to == to }
+
+        return when {
+            legalMoves.isEmpty() -> {
+                Timber.tag("Chess").w("No legal move exists between %s -> %s", from, to)
+                null
+            }
+
+            legalMoves.size == 1 -> {
+                legalMoves.first()
+            }
+
+            legalMoves.all { it.consequence is Promotion } -> {
+                handlePromotion(to, legalMoves)
+            }
+
+            else -> {
+                Timber.tag("Chess").w("Ambiguous legal moves for %s -> %s: %s", from, to, legalMoves)
+                null
+            }
+        }
+    }
+
+    private fun handlePromotion(at: Position, legalMoves: List<BoardMove>): BoardMove? {
+        var promotionState = gameScreenState.promotionState
+        if (setGameScreenState == null && promotionState == PromotionState.None) {
+            promotionState = PromotionState.ContinueWith(Queen(gameSnapshotState.turn))
+        }
+
+        when (val promotion = promotionState) {
+            is PromotionState.None -> {
+                setGameScreenState?.invoke(
+                    GameScreenEventHandler(gameScreenState, GameScreenEvent.RequestPromotion(at))
+                )
+            }
+            is PromotionState.Await -> {
+                throw IllegalStateException()
+            }
+            is PromotionState.ContinueWith -> {
+                return legalMoves.find { move ->
+                    (move.consequence as Promotion).let {
+                        it.piece::class == promotion.piece::class
+                    }
+                }
+            }
+        }
+        return null
+    }
+
+    fun onPromotionPieceSelected(piece: Piece) {
+        val state = gameScreenState.promotionState
+        if (state !is PromotionState.Await) error("Not in expected state: $state")
+        val position = state.position
+        setGameScreenState?.invoke(
+            GameScreenEventHandler(gameScreenState, GameScreenEvent.PromoteTo(piece))
+        )
+        onClick(position)
+    }
+
+    fun undoMove() {
+        setGameScreenState?.invoke(
+            GameScreenEventHandler(gameScreenState, GameScreenEvent.UndoMove)
+        )
+    }
+
+    fun stepForward() {
+        setGameScreenState?.invoke(
+            GameScreenEventHandler(gameScreenState, GameScreenEvent.StepForward)
+        )
+    }
+
+    fun stepBackward() {
+        setGameScreenState?.invoke(
+            GameScreenEventHandler(gameScreenState, GameScreenEvent.StepBackward)
+        )
+    }
+
+    fun goToMove(index: Int) {
+        setGameScreenState?.invoke(
+            GameScreenEventHandler(gameScreenState, GameScreenEvent.GoToMove(index))
+        )
+    }
+
+    fun openGameDialog() {
+        setGameScreenState?.invoke(
+            GameScreenEventHandler(gameScreenState, GameScreenEvent.OpenGameDialog)
+        )
+    }
+
+    fun closeGameDialog() {
+        setGameScreenState?.invoke(
+            GameScreenEventHandler(gameScreenState, GameScreenEvent.CloseGameDialog)
+        )
+    }
+}

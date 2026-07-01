@@ -1,0 +1,24 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Base.Theme.Chess" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Customize your light theme here. -->
+        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <!-- Dark window background so there is no white flash before Compose draws. -->
+        <item name="android:windowBackground">@color/splash_background</item>
+    </style>
+
+    <style name="Theme.Ajedrezillo" parent="Base.Theme.Chess" />
+
+    <!--
+      Splash screen theme (uses androidx.core:core-splashscreen). This is the theme the
+      activity launches with; once the app is ready it swaps to Theme.Ajedrezillo.
+
+      To use your own logo, edit @drawable/splash_logo (it insets the artwork so it fits the
+      circular mask on Android 12+). Keep important detail within the centre ~2/3.
+    -->
+    <style name="Theme.Ajedrezillo.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
+        <item name="postSplashScreenTheme">@style/Theme.Ajedrezillo</item>
+    </style>
+</resources>

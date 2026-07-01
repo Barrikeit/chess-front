@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Splash icon wrapper. Android 12+ masks windowSplashScreenAnimatedIcon into a circle and
+  only shows the inner ~2/3, so we inset the artwork to keep it inside the safe zone.
+  Swap android:drawable below to change the splash logo.
+-->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/ic_bishop_white"
+    android:inset="22%" />
