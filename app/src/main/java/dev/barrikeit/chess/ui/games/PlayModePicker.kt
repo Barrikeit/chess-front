@@ -7,15 +7,14 @@ import androidx.compose.material.icons.filled.Memory
 import androidx.compose.ui.graphics.vector.ImageVector
 
 /**
- * The three ways to start a game. [vsDevScreen] is true for modes that run on the local
- * dev game screen; the online mode uses the networked game screen.
+ * The three ways to start a game. Each has its own screen layout: online uses the networked game
+ * screen, local (two people on one phone) has no opponent tag, and vs bot has one.
  */
 enum class PlayMode(
     val label: String,
     val icon: ImageVector,
-    val vsDevScreen: Boolean,
 ) {
-    VS_ONLINE("Play online", Icons.Filled.Group, vsDevScreen = false),
-    VS_LOCAL("Play locally", Icons.Filled.GridOn, vsDevScreen = true),
-    VS_BOT("Play vs bot", Icons.Filled.Memory, vsDevScreen = true),
+    VS_ONLINE("Play online", Icons.Filled.Group),
+    VS_LOCAL("Play locally", Icons.Filled.GridOn),
+    VS_BOT("Play vs bot", Icons.Filled.Memory),
 }

@@ -1,6 +1,5 @@
 package dev.barrikeit.chess.domain.model.pieces
 
-import dev.barrikeit.chess.domain.model.board.Board
 import dev.barrikeit.chess.domain.model.board.Square
 import dev.barrikeit.chess.domain.model.moves.BoardMove
 import dev.barrikeit.chess.domain.model.moves.Capture

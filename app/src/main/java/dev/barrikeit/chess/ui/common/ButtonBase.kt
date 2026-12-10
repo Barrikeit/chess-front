@@ -1,9 +1,14 @@
 package dev.barrikeit.chess.ui.common
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -17,11 +22,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -88,12 +98,24 @@ internal fun BaseButton(
 
     val face = if (enabled) faceColor else MainColorPalette.subtleBlock
     val shade = if (enabled) shadeColor else MainColorPalette.grey4
-    val content = if (enabled) contentColor else MainColorPalette.descriptive
+    val content = if (enabled) contentColor else MainColorPalette.disabled
     val resolvedBorder = when {
         border == null -> null
         enabled -> border
-        else -> BorderStroke(border.width, MainColorPalette.descriptive)
+        else -> BorderStroke(border.width, MainColorPalette.disabled)
     }
+
+    // Feedback starts on press-down: the face sinks onto its shade (a flat button just shrinks a
+    // touch) and springs back on release, from wherever it is if the press ends mid-travel.
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val travel by animateFloatAsState(
+        targetValue = if (pressed && enabled) 1f else 0f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 900f),
+        label = "buttonPress",
+    )
+    val haptics = rememberHaptics()
+    LaunchedEffect(pressed) { if (pressed && enabled) haptics.press() }
 
     // Outer box is the darker bottom edge; the face sits on top and is `depth` shorter.
     Box(
@@ -101,13 +123,27 @@ internal fun BaseButton(
             .height(size.height)
             .clip(shape)
             .background(shade)
-            .clickable(enabled = enabled, onClick = onClick),
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                enabled = enabled,
+                role = Role.Button,
+                onClick = onClick,
+            ),
         contentAlignment = Alignment.TopCenter,
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(size.height - depth)
+                .graphicsLayer {
+                    if (depth > 0.dp) {
+                        translationY = travel * depth.toPx()
+                    } else {
+                        scaleX = 1f - 0.03f * travel
+                        scaleY = 1f - 0.03f * travel
+                    }
+                }
                 .clip(shape)
                 .background(face)
                 .then(

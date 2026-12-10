@@ -1,7 +1,6 @@
 package dev.barrikeit.chess.ui.settings.account
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,8 +8,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,9 +25,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import dev.barrikeit.chess.R
+import dev.barrikeit.chess.api.user.RoleResponse
 import dev.barrikeit.chess.api.user.UserResponse
 import dev.barrikeit.chess.ui.common.AppAccent
 import dev.barrikeit.chess.ui.common.ButtonSize
@@ -35,6 +38,7 @@ import dev.barrikeit.chess.ui.common.ScreenTitleBar
 import dev.barrikeit.chess.ui.common.StatusBar
 import dev.barrikeit.chess.ui.common.TertiaryButton
 import dev.barrikeit.chess.ui.theme.AppTypography
+import dev.barrikeit.chess.ui.theme.ChessTheme
 import dev.barrikeit.chess.ui.theme.MainColorPalette
 
 /** Profile page reached from the Account row in the More tab. */
@@ -50,13 +54,15 @@ fun AccountScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MainColorPalette.background),
+            .background(MainColorPalette.background)
+            .statusBarsPadding(),
     ) {
         ScreenTitleBar(title = "Account", onBack = onBack)
 
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
         ) {
@@ -192,4 +198,82 @@ private fun Avatar() {
             modifier = Modifier.size(40.dp),
         )
     }
+}
+
+// --- Previews -------------------------------------------------------------------------
+
+@Preview(showBackground = true, backgroundColor = 0xFF211F1C, widthDp = 360)
+@Composable
+internal fun AccountGuestBlockPreview() {
+    ChessTheme {
+        Column(Modifier
+            .background(MainColorPalette.background)
+            .padding(16.dp)) {
+            GuestBlock(onSignIn = {})
+        }
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF211F1C, widthDp = 360)
+@Composable
+internal fun AccountBlockPreview() {
+    ChessTheme {
+        Column(Modifier
+            .background(MainColorPalette.background)
+            .padding(16.dp)) {
+            AccountBlock(
+                user = UserResponse(
+                    username = "barrikeit",
+                    name = "Ada",
+                    surname1 = "Lovelace",
+                    email = "ada@example.com",
+                    roles = listOf(RoleResponse(code = "USER", name = "User")),
+                ),
+                onSignOut = {},
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF211F1C, widthDp = 360)
+@Composable
+internal fun AccountErrorBlockPreview() {
+    ChessTheme {
+        Column(Modifier
+            .background(MainColorPalette.background)
+            .padding(16.dp)) {
+            ErrorBlock(message = "Couldn't load your account.", onRetry = {})
+        }
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF211F1C, widthDp = 360)
+@Composable
+internal fun AccountLoadingBlockPreview() {
+    ChessTheme {
+        Column(Modifier
+            .background(MainColorPalette.background)
+            .padding(16.dp)) {
+            LoadingBlock()
+        }
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF211F1C, widthDp = 360)
+@Composable
+internal fun AccountInfoRowPreview() {
+    ChessTheme {
+        Column(Modifier
+            .background(MainColorPalette.background)
+            .padding(16.dp)) {
+            InfoRow(label = "Email", value = "ada@example.com")
+            InfoRow(label = "Phone", value = null)
+        }
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF211F1C)
+@Composable
+internal fun AccountAvatarPreview() {
+    ChessTheme { Avatar() }
 }

@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChatBubbleOutline
@@ -38,6 +39,8 @@ fun GameControls(
         modifier = Modifier
             .fillMaxWidth()
             .background(MainColorPalette.grey3)
+            // The bar's colour runs behind the gesture area; the icons sit above it.
+            .navigationBarsPadding()
             .padding(vertical = 6.dp),
         horizontalArrangement = Arrangement.SpaceAround,
     ) {
@@ -77,14 +80,14 @@ private fun NavBarIcon(
         Icon(
             painter = painter,
             contentDescription = contentDescription,
-            tint = if (enabled) MainColorPalette.headings else MainColorPalette.descriptive,
+            tint = if (enabled) MainColorPalette.headings else MainColorPalette.disabled,
         )
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF1E2024)
+@Preview(showBackground = true, backgroundColor = 0xFF2A2825)
 @Composable
-private fun GameControlsPreview() {
+internal fun GameControlsPreview() {
     ChessTheme {
         GameControls(
             gameScreenState = GameScreenState(),

@@ -11,8 +11,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -25,8 +27,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -84,6 +86,8 @@ fun AuthScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -171,7 +175,7 @@ fun AuthScreen(
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = message,
-                    style = AppTypography.descriptive.copy(color = MainColorPalette.red),
+                    style = AppTypography.descriptive.copy(color = MainColorPalette.redText),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -336,7 +340,7 @@ private fun AuthField(
             if (error != null) {
                 Text(
                     text = error,
-                    style = AppTypography.descriptive.copy(color = MainColorPalette.red),
+                    style = AppTypography.descriptive.copy(color = MainColorPalette.redText),
                     modifier = Modifier.padding(start = 4.dp, top = 2.dp),
                 )
             }
@@ -346,7 +350,7 @@ private fun AuthField(
 
 @Preview(showBackground = true, widthDp = 360, heightDp = 780)
 @Composable
-private fun AuthScreenLoginPreview() {
+internal fun AuthScreenLoginPreview() {
     ChessTheme {
         AuthFieldPreviewContent(AuthMode.LOGIN)
     }
@@ -354,7 +358,7 @@ private fun AuthScreenLoginPreview() {
 
 @Preview(showBackground = true, widthDp = 360, heightDp = 780)
 @Composable
-private fun AuthScreenRegisterPreview() {
+internal fun AuthScreenRegisterPreview() {
     ChessTheme {
         AuthFieldPreviewContent(AuthMode.REGISTER)
     }
@@ -394,5 +398,21 @@ private fun AuthFieldPreviewContent(mode: AuthMode) {
         TertiaryButton(
             "Log in as Guest", {}, size = ButtonSize.MEDIUM, modifier = Modifier.fillMaxWidth()
         )
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF211F1C, widthDp = 320)
+@Composable
+internal fun ModeTogglePreview() {
+    ChessTheme {
+        Column(
+            modifier = Modifier
+                .background(MainColorPalette.background)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            ModeToggle(mode = AuthMode.LOGIN, onSelect = {}, modifier = Modifier.fillMaxWidth())
+            ModeToggle(mode = AuthMode.REGISTER, onSelect = {}, modifier = Modifier.fillMaxWidth())
+        }
     }
 }

@@ -25,6 +25,7 @@ import dev.barrikeit.chess.ui.theme.MainColorPalette
 fun SettingsScreen(
     onOpenAccount: () -> Unit = {},
     onOpenAbout: () -> Unit = {},
+    onOpenPreviews: (() -> Unit)? = null,
 ) {
     // Each row carries its tap action; placeholder rows do nothing yet.
     val settings = listOf(
@@ -34,7 +35,10 @@ fun SettingsScreen(
         "Notifications" to {},
         "Language" to {},
         "About" to onOpenAbout,
-    )
+    ).let { rows ->
+        // The developer gallery is only offered when a handler is given (debug builds).
+        if (onOpenPreviews != null) rows + ("Developer previews" to onOpenPreviews) else rows
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -66,7 +70,7 @@ private fun SettingRow(label: String, onClick: () -> Unit = {}) {
 
 @Preview(showBackground = true, widthDp = 360, heightDp = 720)
 @Composable
-private fun SettingsScreenPreview() {
+internal fun SettingsScreenPreview() {
     ChessTheme {
         SettingsScreen()
     }
@@ -74,7 +78,7 @@ private fun SettingsScreenPreview() {
 
 @Preview(showBackground = true)
 @Composable
-private fun SettingRowPreview() {
+internal fun SettingRowPreview() {
     ChessTheme {
         SettingRow(label = "Account")
     }

@@ -3,7 +3,7 @@ package dev.barrikeit.chess.domain.model.board
 import dev.barrikeit.chess.domain.model.pieces.Piece
 import dev.barrikeit.chess.domain.model.pieces.Side
 
-data class Square (
+data class Square(
     val position: Position,
     val piece: Piece? = null,
 ) {

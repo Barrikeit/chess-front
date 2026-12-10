@@ -1,10 +1,9 @@
 package dev.barrikeit.chess.domain.model.moves
 
 import dev.barrikeit.chess.domain.model.board.Position
+import dev.barrikeit.chess.domain.model.board.Square
 import dev.barrikeit.chess.domain.model.pieces.Offset
 import dev.barrikeit.chess.domain.model.pieces.Piece
-import dev.barrikeit.chess.domain.model.board.Board
-import dev.barrikeit.chess.domain.model.board.Square
 import dev.barrikeit.chess.ui.games.states.GameSnapshotState
 
 fun List<BoardMove>.targetPositions(): List<Position> = map { it.to }
@@ -20,7 +19,7 @@ fun Piece.singleMove(
     val board = gameSnapshotState.board
     val square = board.find(this) ?: return null
     val targetFile = square.file + fileOffset
-    val targetRank = square.rank + + rankOffset
+    val targetRank = square.rank + +rankOffset
     val target = board[targetFile, targetRank] ?: return null
     return when {
         target.hasPiece(side) -> null

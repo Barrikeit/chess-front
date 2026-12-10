@@ -55,9 +55,11 @@ private enum class MainTab(val label: String, val icon: ImageVector, val accent:
 @Composable
 fun MainScreen(
     onPlay: () -> Unit,
-    onOpenDevGame: () -> Unit = {},
+    onOpenLocalGame: () -> Unit = {},
+    onOpenBotGame: () -> Unit = {},
     onOpenAccount: () -> Unit = {},
     onOpenAbout: () -> Unit = {},
+    onOpenPreviews: (() -> Unit)? = null,
 ) {
     // OS status/navigation bars match the in-app navigation bar color.
     StatusBar(color = MainColorPalette.grey3)
@@ -72,7 +74,11 @@ fun MainScreen(
     val puzzleSolving = selectedTab == MainTab.PUZZLES && selectedPuzzleId != null
 
     val startGame: (PlayMode) -> Unit = { mode ->
-        if (mode.vsDevScreen) onOpenDevGame() else onPlay()
+        when (mode) {
+            PlayMode.VS_ONLINE -> onPlay()
+            PlayMode.VS_LOCAL -> onOpenLocalGame()
+            PlayMode.VS_BOT -> onOpenBotGame()
+        }
     }
 
     Scaffold(
@@ -92,6 +98,7 @@ fun MainScreen(
                                 ActionOption(mode.label, mode.icon) { selectedMode = mode }
                             },
                         )
+
                         MainTab.PUZZLES -> BottomActionBar(
                             triggerIcon = Icons.Filled.List,
                             primaryText = "Solve problems",
@@ -106,9 +113,10 @@ fun MainScreen(
                                     selectedPuzzleId = (1..PUZZLE_COUNT).random()
                                 },
                                 ActionOption("Puzzle battle", Icons.Filled.Shield) { onPlay() },
-                                ActionOption("Custom", Icons.Filled.Tune) { onOpenDevGame() },
+                                ActionOption("Custom", Icons.Filled.Tune) { onOpenLocalGame() },
                             ),
                         )
+
                         MainTab.SETTINGS -> Unit
                     }
                     NavigationBar(containerColor = MainColorPalette.grey3) {
@@ -157,9 +165,11 @@ fun MainScreen(
                     onSelectPuzzle = { selectedPuzzleId = it },
                     onAccount = openAccount,
                 )
+
                 MainTab.SETTINGS -> SettingsScreen(
                     onOpenAccount = onOpenAccount,
                     onOpenAbout = onOpenAbout,
+                    onOpenPreviews = onOpenPreviews,
                 )
             }
         }
@@ -168,7 +178,7 @@ fun MainScreen(
 
 @Preview(showBackground = true, widthDp = 360, heightDp = 720)
 @Composable
-private fun MainScreenPreview() {
+internal fun MainScreenPreview() {
     ChessTheme {
         MainScreen(onPlay = {})
     }

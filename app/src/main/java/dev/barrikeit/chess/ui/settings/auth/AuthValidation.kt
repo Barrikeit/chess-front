@@ -35,6 +35,7 @@ object AuthValidation {
         value.isBlank() -> "Password is required"
         !PASSWORD_REGEX.matches(value) ->
             "Min 8 chars with upper, lower, a number and one of @#\$%^&+=, no spaces"
+
         else -> null
     }
 }

@@ -3,7 +3,6 @@ package dev.barrikeit.chess.ui.games
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,7 +14,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -26,7 +24,6 @@ import dev.barrikeit.chess.ui.games.components.GameControls
 import dev.barrikeit.chess.ui.games.components.MoveList
 import dev.barrikeit.chess.ui.games.components.PlayerStrip
 import dev.barrikeit.chess.ui.games.components.Status
-import dev.barrikeit.chess.ui.theme.BoardColorPalette
 import dev.barrikeit.chess.ui.theme.ChessTheme
 import dev.barrikeit.chess.ui.theme.MainColorPalette
 
@@ -37,6 +34,7 @@ private const val SpaceBelowBoard = 1f
 @Composable
 fun GameScreen(
     viewModel: GameScreenViewModel = viewModel(),
+    transitionSettled: Boolean = true,
     onBack: () -> Unit = {},
 ) {
     var isFlipped by rememberSaveable { mutableStateOf(false) }
@@ -49,6 +47,7 @@ fun GameScreen(
             Status(
                 gameState = gameScreenState.value.gameState,
                 onBack = onBack,
+                transitionSettled = transitionSettled,
             )
             MoveList(
                 moves = gameScreenState.value.gameState.moves(),

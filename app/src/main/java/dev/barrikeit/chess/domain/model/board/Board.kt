@@ -23,6 +23,7 @@ data class Board(
             pieces[position]
         )
     }
+
     operator fun get(position: Position): Square = squares[position]!!
     operator fun get(file: Int, rank: Int): Square? {
         return try {
@@ -31,9 +32,11 @@ data class Board(
             null
         }
     }
+
     operator fun get(file: File, rank: Rank): Square = get(
         Position.from(file, rank)
     )
+
     fun find(piece: Piece): Square? = squares.values.firstOrNull { it.piece == piece }
     inline fun <reified T : Piece> find(side: Side): List<Square> =
         squares.values.filter { it.piece != null && it.piece::class == T::class && it.piece.side == side }

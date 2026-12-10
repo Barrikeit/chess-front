@@ -1,6 +1,5 @@
 package dev.barrikeit.chess.ui.games.states
 
-import dev.barrikeit.chess.domain.model.board.Board
 import dev.barrikeit.chess.domain.model.board.Position
 import dev.barrikeit.chess.domain.model.moves.BoardMove
 import dev.barrikeit.chess.domain.model.pieces.King

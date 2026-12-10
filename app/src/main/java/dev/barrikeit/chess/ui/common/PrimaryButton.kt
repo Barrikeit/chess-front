@@ -39,9 +39,9 @@ fun PrimaryButton(
     )
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF17181B, widthDp = 320)
+@Preview(showBackground = true, backgroundColor = 0xFF211F1C, widthDp = 320)
 @Composable
-private fun PrimaryButtonPreview() {
+internal fun PrimaryButtonPreview() {
     ChessTheme {
         Column(
             modifier = Modifier

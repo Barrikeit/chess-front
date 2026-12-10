@@ -1,5 +1,15 @@
 package dev.barrikeit.chess.ui.puzzles
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.EaseOutCubic
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -10,6 +20,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -95,7 +106,8 @@ fun PuzzleScreen(
     // Orient the board so the side the player moves is at the bottom. The intro (setup) move
     // is the opponent's, so the player is whoever is NOT to move in the initial position.
     val isFlipped = puzzle?.let { p ->
-        val playerSide = if (p.setupMove != null) p.initialState.turn.opposite() else p.initialState.turn
+        val playerSide =
+            if (p.setupMove != null) p.initialState.turn.opposite() else p.initialState.turn
         playerSide == Side.BLACK
     } ?: false
 
@@ -169,23 +181,6 @@ private fun FeedbackBubble(
     status: PuzzleStatus,
     instruction: String,
 ) {
-    val title = when (status) {
-        PuzzleStatus.SOLVED -> "Solved!"
-        PuzzleStatus.WRONG -> "Incorrect"
-        else -> instruction
-    }
-    val message = when (status) {
-        PuzzleStatus.SOLVED -> "Well done!"
-        PuzzleStatus.WRONG -> "That wasn’t the right move."
-        else -> null
-    }
-    val icon = when (status) {
-        PuzzleStatus.SOLVED -> Icons.Filled.CheckCircle
-        PuzzleStatus.WRONG -> Icons.Filled.Cancel
-        else -> null
-    }
-    val iconTint = if (status == PuzzleStatus.SOLVED) MainColorPalette.green else MainColorPalette.red
-
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -226,25 +221,76 @@ private fun FeedbackBubble(
                 modifier = Modifier
                     .clip(RoundedCornerShape(12.dp))
                     .background(BubbleColor)
+                    .animateContentSize(
+                        spring(
+                            dampingRatio = 1f,
+                            stiffness = Spring.StiffnessMedium
+                        )
+                    )
                     .padding(horizontal = 14.dp, vertical = 10.dp),
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (icon != null) {
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = null,
-                            tint = iconTint,
-                            modifier = Modifier.size(20.dp),
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                    }
-                    Text(text = title, style = AppTypography.bodyHeading.copy(color = BubbleTitleColor))
-                }
-                if (message != null) {
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(text = message, style = AppTypography.bodyText.copy(color = BubbleMessageColor))
+                // The message changes in place (instruction -> solved / incorrect): it cross-fades
+                // with a small rise, and the bubble resizes on a spring rather than jumping.
+                AnimatedContent(
+                    targetState = status,
+                    transitionSpec = {
+                        (fadeIn(tween(180, delayMillis = 60)) + slideInVertically(
+                            tween(
+                                220,
+                                easing = EaseOutCubic
+                            )
+                        ) { it / 4 })
+                            .togetherWith(fadeOut(tween(100)))
+                    },
+                    label = "feedbackBubble",
+                ) { shown ->
+                    BubbleText(status = shown, instruction = instruction)
                 }
             }
+        }
+    }
+}
+
+/** The text of the feedback bubble for one [status]. */
+@Composable
+private fun BubbleText(
+    status: PuzzleStatus,
+    instruction: String,
+) {
+    val title = when (status) {
+        PuzzleStatus.SOLVED -> "Solved!"
+        PuzzleStatus.WRONG -> "Incorrect"
+        else -> instruction
+    }
+    val message = when (status) {
+        PuzzleStatus.SOLVED -> "Well done!"
+        PuzzleStatus.WRONG -> "That wasn’t the right move."
+        else -> null
+    }
+    val icon = when (status) {
+        PuzzleStatus.SOLVED -> Icons.Filled.CheckCircle
+        PuzzleStatus.WRONG -> Icons.Filled.Cancel
+        else -> null
+    }
+    val iconTint =
+        if (status == PuzzleStatus.SOLVED) MainColorPalette.green else MainColorPalette.red
+
+    Column {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (icon != null) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = iconTint,
+                    modifier = Modifier.size(20.dp),
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+            }
+            Text(text = title, style = AppTypography.bodyHeading.copy(color = BubbleTitleColor))
+        }
+        if (message != null) {
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(text = message, style = AppTypography.bodyText.copy(color = BubbleMessageColor))
         }
     }
 }
@@ -268,6 +314,7 @@ private fun PuzzleNavBar(
         modifier = Modifier
             .fillMaxWidth()
             .background(MainColorPalette.background)
+            .navigationBarsPadding()
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = if (status == PuzzleStatus.IN_PROGRESS) {
@@ -292,7 +339,12 @@ private fun PuzzleNavBar(
             PuzzleStatus.WRONG -> {
                 NavItem(icon = Icons.Filled.Search, label = "Solution", onClick = onSolution)
                 NavItem(icon = Icons.Filled.Visibility, label = "Show", onClick = onShow)
-                NavItem(icon = Icons.Filled.ArrowForward, label = "Next", onClick = onNext, enabled = hasNext)
+                NavItem(
+                    icon = Icons.Filled.ArrowForward,
+                    label = "Next",
+                    onClick = onNext,
+                    enabled = hasNext
+                )
                 PrimaryButton(
                     text = "Retry",
                     onClick = onUndoWrong,
@@ -304,8 +356,18 @@ private fun PuzzleNavBar(
 
             else -> {
                 NavItem(icon = Icons.Filled.Lightbulb, label = "Tip", onClick = onTip)
-                NavItem(icon = Icons.Filled.ChevronLeft, label = "Previous", onClick = onPrev, enabled = hasPrev)
-                NavItem(icon = Icons.Filled.ChevronRight, label = "Next", onClick = onNext, enabled = hasNext)
+                NavItem(
+                    icon = Icons.Filled.ChevronLeft,
+                    label = "Previous",
+                    onClick = onPrev,
+                    enabled = hasPrev
+                )
+                NavItem(
+                    icon = Icons.Filled.ChevronRight,
+                    label = "Next",
+                    onClick = onNext,
+                    enabled = hasNext
+                )
             }
         }
     }
@@ -328,14 +390,14 @@ private fun NavItem(
         Icon(
             imageVector = icon,
             contentDescription = label,
-            tint = if (enabled) MainColorPalette.headings else MainColorPalette.descriptive,
+            tint = if (enabled) MainColorPalette.headings else MainColorPalette.disabled,
             modifier = Modifier.size(26.dp),
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = label,
             style = AppTypography.caption.copy(
-                color = if (enabled) MainColorPalette.body else MainColorPalette.descriptive,
+                color = if (enabled) MainColorPalette.body else MainColorPalette.disabled,
             ),
         )
     }
@@ -343,9 +405,9 @@ private fun NavItem(
 
 // --- Previews -------------------------------------------------------------------------
 
-@Preview(showBackground = true, backgroundColor = 0xFF17181B, widthDp = 360)
+@Preview(showBackground = true, backgroundColor = 0xFF211F1C, widthDp = 360)
 @Composable
-private fun FeedbackBubblePreview() {
+internal fun FeedbackBubblePreview() {
     ChessTheme {
         Column(
             modifier = Modifier
@@ -353,16 +415,19 @@ private fun FeedbackBubblePreview() {
                 .padding(vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            FeedbackBubble(status = PuzzleStatus.IN_PROGRESS, instruction = "White to move. Mate in one.")
+            FeedbackBubble(
+                status = PuzzleStatus.IN_PROGRESS,
+                instruction = "White to move. Mate in one."
+            )
             FeedbackBubble(status = PuzzleStatus.SOLVED, instruction = "")
             FeedbackBubble(status = PuzzleStatus.WRONG, instruction = "")
         }
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF17181B, widthDp = 360)
+@Preview(showBackground = true, backgroundColor = 0xFF211F1C, widthDp = 360)
 @Composable
-private fun PuzzleNavBarPreview() {
+internal fun PuzzleNavBarPreview() {
     ChessTheme {
         Column(
             modifier = Modifier.background(MainColorPalette.background),
@@ -387,9 +452,9 @@ private fun PuzzleNavBarPreview() {
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF17181B)
+@Preview(showBackground = true, backgroundColor = 0xFF211F1C)
 @Composable
-private fun NavItemPreview() {
+internal fun NavItemPreview() {
     ChessTheme {
         NavItem(icon = Icons.Filled.Lightbulb, label = "Tip", onClick = {})
     }
@@ -397,7 +462,7 @@ private fun NavItemPreview() {
 
 @Preview(showBackground = true, widthDp = 360, heightDp = 760)
 @Composable
-private fun PuzzleScreenPreview() {
+internal fun PuzzleScreenPreview() {
     ChessTheme {
         // Pre-load so the static preview shows the board (LaunchedEffect doesn't run there).
         val viewModel = remember { PuzzleScreenViewModel().apply { load(1); playSetup() } }

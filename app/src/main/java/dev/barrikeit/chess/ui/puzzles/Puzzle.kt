@@ -113,7 +113,8 @@ object Puzzles {
         ),
     )
 
-    private val byId: Map<Int, Puzzle> = listOf(puzzleOne, puzzleTwo, puzzleThree).associateBy { it.id }
+    private val byId: Map<Int, Puzzle> =
+        listOf(puzzleOne, puzzleTwo, puzzleThree).associateBy { it.id }
 
     fun byId(id: Int): Puzzle? = byId[id]
 }

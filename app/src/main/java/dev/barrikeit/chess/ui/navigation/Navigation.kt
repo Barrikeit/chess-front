@@ -1,17 +1,47 @@
 package dev.barrikeit.chess.ui.navigation
 
+import androidx.compose.animation.AnimatedContentScope
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.IntOffset
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import dev.barrikeit.chess.ui.settings.account.AccountScreen
-import dev.barrikeit.chess.ui.settings.auth.AuthScreen
-import dev.barrikeit.chess.ui.games.DevGameScreen
+import dev.barrikeit.chess.ui.games.BotGameScreen
 import dev.barrikeit.chess.ui.games.GameScreen
 import dev.barrikeit.chess.ui.games.GameScreenViewModel
-import dev.barrikeit.chess.ui.settings.about.ServerStatusScreen
+import dev.barrikeit.chess.ui.games.LocalGameScreen
 import dev.barrikeit.chess.ui.main.MainScreen
+import dev.barrikeit.chess.ui.preview.DevPreviewScreen
+import dev.barrikeit.chess.ui.preview.rememberIsDebuggable
+import dev.barrikeit.chess.ui.settings.about.ServerStatusScreen
+import dev.barrikeit.chess.ui.settings.account.AccountScreen
+import dev.barrikeit.chess.ui.settings.auth.AuthScreen
+
+/** Critically damped: a screen change is a tap, not a throw, so nothing overshoots. */
+private val ScreenSpring = spring<IntOffset>(
+    dampingRatio = Spring.DampingRatioNoBouncy,
+    stiffness = Spring.StiffnessMediumLow,
+    visibilityThreshold = IntOffset.VisibilityThreshold,
+)
+
+/** True once this screen has finished sliding in and has not started sliding out. */
+@Composable
+private fun AnimatedContentScope.isSettled(): Boolean =
+    transition.currentState == EnterExitState.Visible && transition.targetState == EnterExitState.Visible
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.isAuthSwitch(): Boolean =
+    initialState.destination.route == Screen.AuthScreen.route ||
+            targetState.destination.route == Screen.AuthScreen.route
 
 @Composable
 fun Navigation(
@@ -22,6 +52,39 @@ fun Navigation(
         navController = navController,
         // The session is resolved during the splash, so start straight on the right screen.
         startDestination = if (startLoggedIn) Screen.MainScreen.route else Screen.AuthScreen.route,
+        // A screen enters from where it was opened and leaves the same way. The screen underneath
+        // only drifts a little (a quarter of the width) so the new one reads as sitting on top.
+        // Signing in or out is a change of context rather than going deeper, so it cross-fades.
+        enterTransition = {
+            if (isAuthSwitch()) fadeIn(tween(250))
+            else slideIntoContainer(
+                AnimatedContentTransitionScope.SlideDirection.Start,
+                ScreenSpring
+            )
+        },
+        exitTransition = {
+            if (isAuthSwitch()) fadeOut(tween(150))
+            else slideOutOfContainer(
+                AnimatedContentTransitionScope.SlideDirection.Start,
+                ScreenSpring,
+                targetOffset = { it / 4 }) +
+                    fadeOut(tween(200))
+        },
+        popEnterTransition = {
+            if (isAuthSwitch()) fadeIn(tween(250))
+            else slideIntoContainer(
+                AnimatedContentTransitionScope.SlideDirection.End,
+                ScreenSpring,
+                initialOffset = { it / 4 }) +
+                    fadeIn(tween(200))
+        },
+        popExitTransition = {
+            if (isAuthSwitch()) fadeOut(tween(150))
+            else slideOutOfContainer(
+                AnimatedContentTransitionScope.SlideDirection.End,
+                ScreenSpring
+            )
+        },
     ) {
         composable(
             route = Screen.AuthScreen.route,
@@ -40,9 +103,13 @@ fun Navigation(
         ) {
             MainScreen(
                 onPlay = { navController.navigate(Screen.GameScreen.route) },
-                onOpenDevGame = { navController.navigate(Screen.DevGameScreen.route) },
+                onOpenLocalGame = { navController.navigate(Screen.LocalGameScreen.route) },
+                onOpenBotGame = { navController.navigate(Screen.BotGameScreen.route) },
                 onOpenAccount = { navController.navigate(Screen.AccountScreen.route) },
                 onOpenAbout = { navController.navigate(Screen.ServerStatusScreen.route) },
+                onOpenPreviews = if (rememberIsDebuggable()) {
+                    { navController.navigate(Screen.DevPreviewScreen.route) }
+                } else null,
             )
         }
         composable(
@@ -58,6 +125,14 @@ fun Navigation(
             )
         }
         composable(
+            route = Screen.DevPreviewScreen.route,
+        ) {
+            DevPreviewScreen(
+                onBack = { navController.popBackStack() },
+                onOpenScreen = { navController.navigate(it) },
+            )
+        }
+        composable(
             route = Screen.ServerStatusScreen.route,
         ) {
             ServerStatusScreen(onBack = { navController.popBackStack() })
@@ -68,15 +143,27 @@ fun Navigation(
             val viewModel: GameScreenViewModel = hiltViewModel()
             GameScreen(
                 viewModel = viewModel,
+                transitionSettled = isSettled(),
                 onBack = { navController.popBackStack() },
             )
         }
         composable(
-            route = Screen.DevGameScreen.route,
+            route = Screen.LocalGameScreen.route,
         ) {
             val viewModel: GameScreenViewModel = hiltViewModel()
-            DevGameScreen(
+            LocalGameScreen(
                 viewModel = viewModel,
+                transitionSettled = isSettled(),
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable(
+            route = Screen.BotGameScreen.route,
+        ) {
+            val viewModel: GameScreenViewModel = hiltViewModel()
+            BotGameScreen(
+                viewModel = viewModel,
+                transitionSettled = isSettled(),
                 onBack = { navController.popBackStack() },
             )
         }

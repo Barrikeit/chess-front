@@ -27,7 +27,8 @@ data class GameUiState(
             .map { it.key }
 
     val possibleCaptures: List<Position> = possibleMoves { it.preMove is Capture }.targetPositions()
-    val possibleMovesWithoutCaptures: List<Position> = possibleMoves { it.preMove !is Capture }.targetPositions()
+    val possibleMovesWithoutCaptures: List<Position> =
+        possibleMoves { it.preMove !is Capture }.targetPositions()
 
     fun possibleMoves(predicate: (BoardMove) -> Boolean = { true }) =
         selectedPosition?.let {
@@ -35,7 +36,8 @@ data class GameUiState(
                 .filter(predicate)
         } ?: emptyList()
 
-    val clickablePositions: List<Position> = ownPiecePositions + possibleCaptures + possibleMovesWithoutCaptures
+    val clickablePositions: List<Position> =
+        ownPiecePositions + possibleCaptures + possibleMovesWithoutCaptures
 
     fun deselect(): GameUiState = copy(
         selectedPosition = null

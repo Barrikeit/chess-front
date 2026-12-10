@@ -9,8 +9,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,12 +27,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import dev.barrikeit.chess.api.info.ServerStatus
+import dev.barrikeit.chess.api.info.VersionResponse
 import dev.barrikeit.chess.ui.common.ScreenTitleBar
 import dev.barrikeit.chess.ui.common.StatusBar
 import dev.barrikeit.chess.ui.theme.AppTypography
+import dev.barrikeit.chess.ui.theme.ChessTheme
 import dev.barrikeit.chess.ui.theme.MainColorPalette
 
 /** "About" page: live status of both backend servers via their public /version endpoints. */
@@ -45,7 +50,8 @@ fun ServerStatusScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MainColorPalette.background),
+            .background(MainColorPalette.background)
+            .statusBarsPadding(),
     ) {
         ScreenTitleBar(
             title = "About",
@@ -64,6 +70,7 @@ fun ServerStatusScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -145,4 +152,48 @@ private fun StatusDot(online: Boolean) {
             .clip(CircleShape)
             .background(if (online) MainColorPalette.green else MainColorPalette.red),
     )
+}
+
+// --- Previews -------------------------------------------------------------------------
+
+@Preview(showBackground = true, backgroundColor = 0xFF211F1C, widthDp = 360)
+@Composable
+internal fun ServerCardOnlinePreview() {
+    ChessTheme {
+        ServerCard(
+            ServerStatus(
+                label = "REST",
+                url = "https://example.com/api",
+                online = true,
+                version = VersionResponse("chess-rest", "1.0.0", "42", "dev"),
+            )
+        )
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF211F1C, widthDp = 360)
+@Composable
+internal fun ServerCardOfflinePreview() {
+    ChessTheme {
+        ServerCard(
+            ServerStatus(
+                label = "WebSocket",
+                url = "wss://example.com/ws",
+                online = false,
+                error = "Connection refused"
+            )
+        )
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF211F1C)
+@Composable
+internal fun StatusDotPreview() {
+    ChessTheme {
+        Row {
+            StatusDot(online = true)
+            Spacer(Modifier.size(8.dp))
+            StatusDot(online = false)
+        }
+    }
 }

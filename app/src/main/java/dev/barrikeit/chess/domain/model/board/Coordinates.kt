@@ -11,6 +11,7 @@ enum class File(
     F("F"),
     G("G"),
     H("H");
+
     companion object {
         fun from(notation: String): File = values().first { it.notation == notation }
         fun from(notation: Int): File = when (notation) {
@@ -38,6 +39,7 @@ enum class Rank(
     SIX("6"),
     SEVEN("7"),
     EIGHT("8");
+
     companion object {
         fun from(notation: String): Rank = values().first { it.notation == notation }
         fun from(notation: Int): Rank = when (notation) {

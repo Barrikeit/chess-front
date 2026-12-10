@@ -10,8 +10,8 @@ import dev.barrikeit.chess.api.auth.AuthRepository
 import dev.barrikeit.chess.api.auth.AuthResult
 import dev.barrikeit.chess.api.user.UserRepository
 import dev.barrikeit.chess.api.user.UserResponse
-import javax.inject.Inject
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 data class AccountUiState(
     val loading: Boolean = false,

@@ -62,7 +62,7 @@ data class GameMetaData(
                     KEY_RESULT to "1-0",
                     KEY_TERMINATION to "Normal",
 
-                )
+                    )
             )
     }
 }
@@ -79,6 +79,7 @@ fun GameMetaData.withResolution(gameStatus: GameStatus, lastMoveBy: Side): GameM
                     .plus(GameMetaData.KEY_TERMINATION to "$winner won by checkmate")
             )
         }
+
         GameStatus.STALEMATE -> {
             copy(
                 tags = tags
@@ -86,6 +87,7 @@ fun GameMetaData.withResolution(gameStatus: GameStatus, lastMoveBy: Side): GameM
                     .plus(GameMetaData.KEY_TERMINATION to "Stalemate")
             )
         }
+
         GameStatus.DRAW -> {
             copy(
                 tags = tags
@@ -93,6 +95,7 @@ fun GameMetaData.withResolution(gameStatus: GameStatus, lastMoveBy: Side): GameM
                     .plus(GameMetaData.KEY_TERMINATION to "Draw")
             )
         }
+
         GameStatus.RESIGNATION -> {
             val result = if (lastMoveBy == Side.WHITE) "0-1" else "1-0"
             val winner = if (lastMoveBy == Side.WHITE) black else white
@@ -102,6 +105,7 @@ fun GameMetaData.withResolution(gameStatus: GameStatus, lastMoveBy: Side): GameM
                     .plus(GameMetaData.KEY_TERMINATION to "$winner won by resignation")
             )
         }
+
         GameStatus.DRAW_BY_REPETITION -> {
             copy(
                 tags = tags
@@ -109,6 +113,7 @@ fun GameMetaData.withResolution(gameStatus: GameStatus, lastMoveBy: Side): GameM
                     .plus(GameMetaData.KEY_TERMINATION to "Draw by repetition")
             )
         }
+
         GameStatus.INSUFFICIENT_MATERIAL -> {
             copy(
                 tags = tags

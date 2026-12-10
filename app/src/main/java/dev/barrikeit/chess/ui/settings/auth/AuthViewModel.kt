@@ -8,8 +8,8 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.barrikeit.chess.api.auth.AuthRepository
 import dev.barrikeit.chess.api.auth.AuthResult
-import javax.inject.Inject
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 /** Which form the auth screen is currently showing. */
 enum class AuthMode { LOGIN, REGISTER }
@@ -29,7 +29,7 @@ data class AuthUiState(
 ) {
     val submitEnabled: Boolean
         get() = !loading && username.isNotBlank() && password.isNotBlank() &&
-            (mode == AuthMode.LOGIN || email.isNotBlank())
+                (mode == AuthMode.LOGIN || email.isNotBlank())
 }
 
 @HiltViewModel
@@ -93,10 +93,12 @@ class AuthViewModel @Inject constructor(
                             uiState = uiState.copy(loading = false)
                             onAuthenticated()
                         }
+
                         is AuthResult.Failure ->
                             uiState = uiState.copy(loading = false, formError = result.message)
                     }
                 }
+
                 AuthMode.REGISTER -> {
                     val result = repository.register(
                         validated.username, validated.email, validated.password,
@@ -107,6 +109,7 @@ class AuthViewModel @Inject constructor(
                             username = validated.username,
                             info = "Account created. Check your email to verify, then sign in.",
                         )
+
                         is AuthResult.Failure ->
                             uiState.copy(loading = false, formError = result.message)
                     }

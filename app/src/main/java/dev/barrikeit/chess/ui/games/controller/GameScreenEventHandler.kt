@@ -26,6 +26,7 @@ object GameScreenEventHandler {
                     ),
                 )
             }
+
             is GameScreenEvent.ToggleSelectPosition -> {
                 if (gameScreenState.gameUiState.selectedPosition == gameScreenEvent.position) {
                     gameScreenState.copy(
@@ -41,6 +42,7 @@ object GameScreenEventHandler {
                     )
                 }
             }
+
             is GameScreenEvent.ApplyMove -> {
                 // Moves can only be made from the latest position. While browsing history
                 // (currentIndex < last) the move list must stay unchanged.
@@ -71,6 +73,7 @@ object GameScreenEventHandler {
                     promotionState = PromotionState.None
                 )
             }
+
             is GameScreenEvent.UndoMove -> {
                 // Permanently revert the last move so it disappears from the move list.
                 // The move is recorded on the state it was made *from*, so we drop the final
@@ -93,6 +96,7 @@ object GameScreenEventHandler {
                     promotionState = PromotionState.None
                 )
             }
+
             is GameScreenEvent.OpenGameDialog -> {
                 gameScreenState.copy(
                     gameUiState = gameScreenState.gameUiState.copy(
@@ -100,6 +104,7 @@ object GameScreenEventHandler {
                     )
                 )
             }
+
             is GameScreenEvent.CloseGameDialog -> {
                 gameScreenState.copy(
                     gameUiState = gameScreenState.gameUiState.copy(
@@ -107,6 +112,7 @@ object GameScreenEventHandler {
                     )
                 )
             }
+
             is GameScreenEvent.RequestPromotion -> {
                 gameScreenState.copy(
                     gameUiState = gameScreenState.gameUiState.copy(
@@ -115,6 +121,38 @@ object GameScreenEventHandler {
                     promotionState = PromotionState.Await(gameScreenEvent.at)
                 )
             }
+
+            is GameScreenEvent.CancelPromotion -> {
+                gameScreenState.copy(
+                    gameUiState = gameScreenState.gameUiState.copy(
+                        showPromotionDialog = false
+                    ),
+                    promotionState = PromotionState.None
+                )
+            }
+
+            is GameScreenEvent.EndGame -> {
+                // Ends the game on the latest position, wherever the user is browsing.
+                val last = gameState.states.last()
+                if (last.gameStatus != GameStatus.IN_PROGRESS) return gameScreenState
+                val ended = last.copy(gameStatus = gameScreenEvent.status)
+                val states = gameState.states.dropLast(1) + ended
+                gameScreenState.copy(
+                    gameState = gameState.copy(
+                        states = states,
+                        currentIndex = states.lastIndex,
+                        lastActiveState = ended,
+                        gameMetaData = gameState.gameMetaData.withResolution(
+                            gameStatus = ended.gameStatus,
+                            // The side to move is the one giving up (resigning).
+                            lastMoveBy = ended.turn
+                        )
+                    ),
+                    gameUiState = GameUiState(ended),
+                    promotionState = PromotionState.None
+                )
+            }
+
             is GameScreenEvent.PromoteTo -> {
                 gameScreenState.copy(
                     gameUiState = gameScreenState.gameUiState.copy(

@@ -8,9 +8,9 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.barrikeit.chess.api.info.ServerStatus
 import dev.barrikeit.chess.api.info.ServerStatusRepository
-import javax.inject.Inject
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 data class ServerStatusUiState(
     val loading: Boolean = false,
@@ -35,7 +35,8 @@ class ServerStatusViewModel @Inject constructor(
             // Query both servers concurrently.
             val rest = async { repository.restStatus() }
             val ws = async { repository.wsStatus() }
-            uiState = ServerStatusUiState(loading = false, servers = listOf(rest.await(), ws.await()))
+            uiState =
+                ServerStatusUiState(loading = false, servers = listOf(rest.await(), ws.await()))
         }
     }
 }

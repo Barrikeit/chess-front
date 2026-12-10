@@ -32,7 +32,10 @@ class GameController(
         gameMetaData: GameMetaData = GameMetaData.createWithDefaults()
     ) {
         setGameScreenState?.invoke(
-            GameScreenEventHandler(gameScreenState, GameScreenEvent.ResetTo(gameSnapshotState, gameMetaData))
+            GameScreenEventHandler(
+                gameScreenState,
+                GameScreenEvent.ResetTo(gameSnapshotState, gameMetaData)
+            )
         )
     }
 
@@ -55,6 +58,23 @@ class GameController(
             requireNotNull(selectedPosition)
             applyMove(selectedPosition, position)
         }
+    }
+
+    /** Whether the piece on [position] can be picked up: it's yours, it's your turn, game live. */
+    fun canDrag(position: Position): Boolean =
+        gameSnapshotState.gameStatus == GameStatus.IN_PROGRESS &&
+                !gameScreenState.gameState.hasNextIndex &&
+                position.hasOwnPiece()
+
+    /**
+     * A dragged piece was dropped on [to]. Returns whether it was a legal move (a promotion
+     * counts: the piece choice is asked for next).
+     */
+    fun onDrop(from: Position, to: Position): Boolean {
+        if (!canDrag(from)) return false
+        if (gameSnapshotState.legalMovesFrom(from).none { it.to == to }) return false
+        applyMove(from, to)
+        return true
     }
 
     private fun toggleSelectPosition(position: Position) {
@@ -107,7 +127,8 @@ class GameController(
             }
 
             else -> {
-                Timber.tag("Chess").w("Ambiguous legal moves for %s -> %s: %s", from, to, legalMoves)
+                Timber.tag("Chess")
+                    .w("Ambiguous legal moves for %s -> %s: %s", from, to, legalMoves)
                 null
             }
         }
@@ -125,9 +146,11 @@ class GameController(
                     GameScreenEventHandler(gameScreenState, GameScreenEvent.RequestPromotion(at))
                 )
             }
+
             is PromotionState.Await -> {
                 throw IllegalStateException()
             }
+
             is PromotionState.ContinueWith -> {
                 return legalMoves.find { move ->
                     (move.consequence as Promotion).let {
@@ -147,6 +170,19 @@ class GameController(
             GameScreenEventHandler(gameScreenState, GameScreenEvent.PromoteTo(piece))
         )
         onClick(position)
+    }
+
+    fun onPromotionCancelled() {
+        setGameScreenState?.invoke(
+            GameScreenEventHandler(gameScreenState, GameScreenEvent.CancelPromotion)
+        )
+    }
+
+    /** Ends the live game with [status] (resignation, agreed draw...) and keeps the board. */
+    fun endGame(status: GameStatus) {
+        setGameScreenState?.invoke(
+            GameScreenEventHandler(gameScreenState, GameScreenEvent.EndGame(status))
+        )
     }
 
     fun undoMove() {

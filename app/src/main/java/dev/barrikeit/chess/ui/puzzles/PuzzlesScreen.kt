@@ -110,7 +110,7 @@ private fun PuzzleButton(
 
 @Preview(showBackground = true, widthDp = 360, heightDp = 720)
 @Composable
-private fun PuzzlesScreenPreview() {
+internal fun PuzzlesScreenPreview() {
     ChessTheme {
         PuzzlesScreen(selectedPuzzleId = null, onSelectPuzzle = {})
     }

@@ -1,18 +1,18 @@
 package dev.barrikeit.chess.api.network
 
-import dev.barrikeit.chess.api.auth.AuthApi
-import dev.barrikeit.chess.api.auth.TokenStore
-import dev.barrikeit.chess.api.info.VersionApi
-import dev.barrikeit.chess.api.user.UserApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import javax.inject.Singleton
+import dev.barrikeit.chess.api.auth.AuthApi
+import dev.barrikeit.chess.api.auth.TokenStore
+import dev.barrikeit.chess.api.info.VersionApi
+import dev.barrikeit.chess.api.user.UserApi
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import javax.inject.Singleton
 
 /** Dependency wiring for the REST connection to generic-rest (port 9891). */
 @Module

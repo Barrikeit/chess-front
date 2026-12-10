@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
@@ -24,7 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.barrikeit.chess.domain.model.board.Position
@@ -47,7 +47,7 @@ fun MoveList(
     val listState = rememberLazyListState()
     BoxWithConstraints(
         modifier = modifier
-            .height(36.dp)
+            .height(44.dp)
             .background(background),
         contentAlignment = Alignment.CenterStart,
     ) {
@@ -119,7 +119,7 @@ private fun Move(
                     .clip(RoundedCornerShape(4.dp))
                     .background(areaColor)
                     .clickable(onClick = onClick)
-                    .padding(horizontal = 4.dp, vertical = 1.dp),
+                    .padding(horizontal = 6.dp, vertical = 3.dp),
             ) {
                 MoveText(move)
             }
@@ -133,10 +133,13 @@ private fun Move(
             )
         }
     } else {
+        // Tall enough (the full row) and wide enough to hit with a thumb.
         Box(
             modifier = Modifier
+                .heightIn(min = 44.dp)
                 .clickable(onClick = onClick)
-                .padding(horizontal = 6.dp, vertical = 2.dp),
+                .padding(horizontal = 8.dp),
+            contentAlignment = Alignment.Center,
         ) {
             MoveText(move)
         }

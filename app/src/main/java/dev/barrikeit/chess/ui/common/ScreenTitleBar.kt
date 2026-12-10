@@ -15,10 +15,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.barrikeit.chess.R
@@ -42,50 +44,66 @@ fun ScreenTitleBar(
     leading: @Composable RowScope.() -> Unit = {},
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
-    Row(
+    // The title is centred on the screen, not in whatever room the side slots leave over, so it
+    // doesn't drift when a button or an icon appears. It only shrinks if a side gets wide.
+    Layout(
         modifier = modifier
             .fillMaxWidth()
             .height(TitleBarHeight)
             .background(background)
-            .padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            if (onBack != null) {
-                IconButton(onClick = onBack) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_arrow_left),
-                        tint = MainColorPalette.headings,
-                        contentDescription = stringResource(R.string.action_back),
-                    )
+            .padding(horizontal = 8.dp),
+        content = {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (onBack != null) {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_arrow_left),
+                            tint = MainColorPalette.headings,
+                            contentDescription = stringResource(R.string.action_back),
+                        )
+                    }
                 }
+                leading()
             }
-
-            leading()
-        }
-
-        Text(
-            text = title,
-            style = AppTypography.heading2,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.weight(1f),
-            textAlign = TextAlign.Center,
-        )
-
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            trailing()
+            Text(
+                text = title,
+                style = AppTypography.heading2,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                trailing()
+            }
+        },
+    ) { measurables, constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val start = measurables[0].measure(loose)
+        val end = measurables[2].measure(loose)
+        val titleRoom = (constraints.maxWidth - 2 * maxOf(start.width, end.width)).coerceAtLeast(0)
+        val titlePlaceable = measurables[1].measure(loose.copy(maxWidth = titleRoom))
+        val height = constraints.maxHeight
+        layout(constraints.maxWidth, height) {
+            start.placeRelative(0, (height - start.height) / 2)
+            end.placeRelative(constraints.maxWidth - end.width, (height - end.height) / 2)
+            titlePlaceable.placeRelative(
+                (constraints.maxWidth - titlePlaceable.width) / 2,
+                (height - titlePlaceable.height) / 2,
+            )
         }
     }
 }
 
 @Preview(showBackground = true)
 @Composable
-private fun ScreenTitleBarPreview() {
+internal fun ScreenTitleBarPreview() {
     ChessTheme {
         ScreenTitleBar(title = "Puzzles", onBack = {})
     }
@@ -93,7 +111,7 @@ private fun ScreenTitleBarPreview() {
 
 @Preview(showBackground = true)
 @Composable
-private fun ScreenTitleBarMultiItemPreview() {
+internal fun ScreenTitleBarMultiItemPreview() {
     ChessTheme {
         ScreenTitleBar(title = "AjedrezIllo", leading = {
             ProfileAvatar(onClick = {}, background = MainColorPalette.green)

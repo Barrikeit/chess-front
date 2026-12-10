@@ -13,5 +13,6 @@ interface Piece {
     /**
      * List of all possible moves for this piece without applying pin / check constraints
      */
-    fun pseudoLegalMoves(gameSnapshotState: GameSnapshotState, check: Boolean): List<BoardMove> = emptyList()
+    fun pseudoLegalMoves(gameSnapshotState: GameSnapshotState, check: Boolean): List<BoardMove> =
+        emptyList()
 }

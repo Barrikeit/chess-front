@@ -27,6 +27,7 @@ object AppTypography {
         fontWeight = FontWeight.ExtraBold,
         fontSize = 34.sp,
         lineHeight = 40.sp,
+        letterSpacing = (-0.7).sp,
         color = MainColorPalette.headings,
     )
     val heading1 = TextStyle(
@@ -34,6 +35,7 @@ object AppTypography {
         fontWeight = FontWeight.Bold,
         fontSize = 24.sp,
         lineHeight = 30.sp,
+        letterSpacing = (-0.4).sp,
         color = MainColorPalette.headings,
     )
     val heading2 = TextStyle(
@@ -41,6 +43,7 @@ object AppTypography {
         fontWeight = FontWeight.Medium,
         fontSize = 20.sp,
         lineHeight = 26.sp,
+        letterSpacing = (-0.2).sp,
         color = MainColorPalette.headings,
     )
     val heading3 = TextStyle(
@@ -69,6 +72,7 @@ object AppTypography {
         fontWeight = FontWeight.Normal,
         fontSize = 13.sp,
         lineHeight = 18.sp,
+        letterSpacing = 0.1.sp,
         color = MainColorPalette.descriptive,
     )
     val caption = TextStyle(
@@ -76,6 +80,7 @@ object AppTypography {
         fontWeight = FontWeight.Medium,
         fontSize = 12.sp,
         lineHeight = 16.sp,
+        letterSpacing = 0.2.sp,
         color = MainColorPalette.caption,
     )
 }

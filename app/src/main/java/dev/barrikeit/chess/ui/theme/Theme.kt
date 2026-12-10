@@ -73,9 +73,9 @@ interface ComposeAppColorScheme {
             text = MainColorPalette.text,
             loading = MainColorPalette.loading,
             grey1 = MainColorPalette.grey1,
-            grey2 = MainColorPalette.grey1,
-            grey3 = MainColorPalette.grey1,
-            grey4 = MainColorPalette.grey1,
+            grey2 = MainColorPalette.grey2,
+            grey3 = MainColorPalette.grey3,
+            grey4 = MainColorPalette.grey4,
             alert = MainColorPalette.alert,
             error = MainColorPalette.error,
         )

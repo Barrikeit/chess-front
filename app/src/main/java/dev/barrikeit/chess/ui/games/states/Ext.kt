@@ -10,7 +10,7 @@ import dev.barrikeit.chess.domain.model.pieces.Side
 import java.util.EnumSet
 
 fun List<GameSnapshotState>.hasThreefoldRepetition(): Boolean =
-    any { state -> count { it == state} > 2}
+    any { state -> count { it == state } > 2 }
 
 fun Map<Position, Piece>.hasInsufficientMaterial(): Boolean =
     when {

@@ -63,7 +63,8 @@ fun CapturedPieces(
                 }
 
             val score = gameState.currentSnapshotState.score
-            val displayScore = (capturedBy == Side.BLACK && score < 0) || (capturedBy == Side.WHITE && score > 0)
+            val displayScore =
+                (capturedBy == Side.BLACK && score < 0) || (capturedBy == Side.WHITE && score > 0)
             Row(
                 verticalAlignment = Alignment.CenterVertically
             ) {

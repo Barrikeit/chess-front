@@ -47,7 +47,7 @@ fun ProfileAvatar(
 
 @Preview(showBackground = true)
 @Composable
-private fun ProfileAvatarPreview() {
+internal fun ProfileAvatarPreview() {
     ChessTheme {
         ProfileAvatar(onClick = {}, background = MainColorPalette.green)
     }

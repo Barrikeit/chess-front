@@ -10,10 +10,10 @@ import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.rememberNavController
+import dagger.hilt.android.AndroidEntryPoint
 import dev.barrikeit.chess.ui.navigation.Navigation
 import dev.barrikeit.chess.ui.theme.ChessTheme
 import dev.barrikeit.chess.ui.theme.ComposeAppColorScheme
-import dagger.hilt.android.AndroidEntryPoint
 import timber.log.Timber
 
 @AndroidEntryPoint

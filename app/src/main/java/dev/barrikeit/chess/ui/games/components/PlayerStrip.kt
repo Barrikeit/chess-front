@@ -31,9 +31,6 @@ import dev.barrikeit.chess.domain.model.pieces.Pawn
 import dev.barrikeit.chess.domain.model.pieces.Queen
 import dev.barrikeit.chess.domain.model.pieces.Rook
 import dev.barrikeit.chess.domain.model.pieces.Side
-import dev.barrikeit.chess.ui.games.components.CapturedPieces
-import dev.barrikeit.chess.ui.games.components.TagChip
-import dev.barrikeit.chess.ui.games.components.TimerBox
 import dev.barrikeit.chess.ui.games.states.GameMetaData
 import dev.barrikeit.chess.ui.games.states.GameSnapshotState
 import dev.barrikeit.chess.ui.games.states.GameState
@@ -135,9 +132,9 @@ private fun Avatar(side: Side?) {
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF1E2024)
+@Preview(showBackground = true, backgroundColor = 0xFF2A2825)
 @Composable
-private fun PlayerStripMinimalPreview() {
+internal fun PlayerStripMinimalPreview() {
     ChessTheme {
         Column {
             PlayerStrip(name = "It's me")
@@ -145,9 +142,9 @@ private fun PlayerStripMinimalPreview() {
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF1E2024, widthDp = 400)
+@Preview(showBackground = true, backgroundColor = 0xFF2A2825, widthDp = 400)
 @Composable
-private fun PlayerStripRichPreview() {
+internal fun PlayerStripRichPreview() {
     ChessTheme {
         Column {
             PlayerStrip(

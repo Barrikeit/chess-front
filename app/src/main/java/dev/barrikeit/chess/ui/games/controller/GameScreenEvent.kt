@@ -10,12 +10,16 @@ sealed interface GameScreenEvent {
     object StepForward : GameScreenEvent
     object StepBackward : GameScreenEvent
     class GoToMove(val moveIndex: Int) : GameScreenEvent
-    class ResetTo(val gameSnapshotState: GameSnapshotState, val gameMetaData: GameMetaData) : GameScreenEvent
+    class ResetTo(val gameSnapshotState: GameSnapshotState, val gameMetaData: GameMetaData) :
+        GameScreenEvent
+
     class ToggleSelectPosition(val position: Position) : GameScreenEvent
     class ApplyMove(val boardMove: BoardMove) : GameScreenEvent
     object UndoMove : GameScreenEvent
-    object OpenGameDialog: GameScreenEvent
-    object CloseGameDialog: GameScreenEvent
+    object OpenGameDialog : GameScreenEvent
+    object CloseGameDialog : GameScreenEvent
     class RequestPromotion(val at: Position) : GameScreenEvent
     class PromoteTo(val piece: Piece) : GameScreenEvent
+    object CancelPromotion : GameScreenEvent
+    class EndGame(val status: GameStatus) : GameScreenEvent
 }

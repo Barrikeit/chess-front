@@ -24,6 +24,11 @@
     <string name="game_draw">Offer draw</string>
     <string name="game_resignation">Resign</string>
     <string name="game_rotate_board">Rotate board</string>
+    <string name="game_new_confirm">Tap again to start over</string>
+    <string name="game_draw_confirm">Tap again to agree a draw</string>
+    <string name="game_resignation_confirm">Tap again to resign</string>
+    <string name="promotion_title">Promote pawn to</string>
+    <string name="promotion_to">Promote to %1$s</string>
 
     <string name="gameStatus_white_to_move">WHITE to move</string>
     <string name="gameStatus_black_to_move">BLACK to move</string>

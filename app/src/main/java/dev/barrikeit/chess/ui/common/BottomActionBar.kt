@@ -1,9 +1,23 @@
 package dev.barrikeit.chess.ui.common
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.EaseOutCubic
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +35,7 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Whatshot
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,12 +44,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.barrikeit.chess.ui.theme.ChessTheme
 import dev.barrikeit.chess.ui.theme.MainColorPalette
+import kotlinx.coroutines.delay
 
 /** One row in the action-bar dropdown: an icon + label that runs [onClick] when tapped. */
 data class ActionOption(
@@ -72,19 +90,37 @@ fun BottomActionBar(
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        AnimatedVisibility(visible = expanded) {
+        // Grows up from the toggle that opened it, and closes faster than it opens: the system is
+        // responding there, not the user deciding.
+        AnimatedVisibility(
+            visible = expanded,
+            enter = expandVertically(
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioNoBouncy,
+                    stiffness = Spring.StiffnessMediumLow
+                ),
+                expandFrom = Alignment.Bottom,
+            ) + fadeIn(tween(150)),
+            exit = shrinkVertically(
+                animationSpec = tween(150, easing = EaseOutCubic),
+                shrinkTowards = Alignment.Bottom,
+            ) + fadeOut(tween(100)),
+        ) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                options.forEach { option ->
-                    TertiaryButton(
-                        text = option.label,
-                        onClick = {
-                            expanded = false
-                            option.onClick()
-                        },
-                        leadingIcon = option.icon,
-                        size = ButtonSize.LARGE,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                options.forEachIndexed { index, option ->
+                    // The row next to the toggle arrives first, then the rest rise after it.
+                    StaggerIn(order = options.lastIndex - index) {
+                        TertiaryButton(
+                            text = option.label,
+                            onClick = {
+                                expanded = false
+                                option.onClick()
+                            },
+                            leadingIcon = option.icon,
+                            size = ButtonSize.LARGE,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
                 }
             }
         }
@@ -108,6 +144,22 @@ fun BottomActionBar(
     }
 }
 
+/** Fades a row in with a small rise, [order] x 35ms after the first. Short delays: decoration. */
+@Composable
+private fun StaggerIn(order: Int, content: @Composable () -> Unit) {
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        delay(order * 35L)
+        progress.animateTo(1f, tween(220, easing = EaseOutCubic))
+    }
+    Box(
+        modifier = Modifier.graphicsLayer {
+            alpha = progress.value
+            translationY = (1f - progress.value) * 8.dp.toPx()
+        },
+    ) { content() }
+}
+
 /** Neutral filled square that toggles the dropdown (mirrors the chess.com list / X button). */
 @Composable
 private fun SquareToggle(
@@ -116,27 +168,47 @@ private fun SquareToggle(
     size: Dp = ButtonSize.LARGE.height,
 ) {
     val shape = RoundedCornerShape(ButtonSize.LARGE.corner)
+    val interactionSource = remember { MutableInteractionSource() }
     Box(
         modifier = Modifier
             .size(size)
+            .pressScale(interactionSource)
             .clip(shape)
             .background(MainColorPalette.subtleBlock)
             .border(2.dp, MainColorPalette.grey4, shape)
-            .clickable(onClick = onClick),
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                role = Role.Button,
+                onClick = onClick,
+            ),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = "Toggle game modes",
-            tint = MainColorPalette.headings,
-            modifier = Modifier.size(26.dp),
-        )
+        // The icon swaps (list <-> close) with a quick scale + fade instead of a hard cut.
+        AnimatedContent(
+            targetState = icon,
+            transitionSpec = {
+                (fadeIn(tween(150, delayMillis = 50)) + scaleIn(
+                    tween(150, delayMillis = 50),
+                    initialScale = 0.7f
+                ))
+                    .togetherWith(fadeOut(tween(100)) + scaleOut(tween(100), targetScale = 0.7f))
+            },
+            label = "toggleIcon",
+        ) { shown ->
+            Icon(
+                imageVector = shown,
+                contentDescription = "Toggle game modes",
+                tint = MainColorPalette.headings,
+                modifier = Modifier.size(26.dp),
+            )
+        }
     }
 }
 
-@Preview(name = "Action bar — collapsed", showBackground = true, backgroundColor = 0xFF1E2024)
+@Preview(name = "Action bar — collapsed", showBackground = true, backgroundColor = 0xFF2A2825)
 @Composable
-private fun BottomActionBarCollapsedPreview() {
+internal fun BottomActionBarCollapsedPreview() {
     ChessTheme {
         BottomActionBar(
             triggerIcon = Icons.Filled.List,
@@ -153,9 +225,9 @@ private fun BottomActionBarCollapsedPreview() {
     }
 }
 
-@Preview(name = "Action bar — expanded", showBackground = true, backgroundColor = 0xFF1E2024)
+@Preview(name = "Action bar — expanded", showBackground = true, backgroundColor = 0xFF2A2825)
 @Composable
-private fun BottomActionBarExpandedPreview() {
+internal fun BottomActionBarExpandedPreview() {
     // Static preview of the expanded list (TertiaryButton rows) above the action row.
     ChessTheme {
         Column(

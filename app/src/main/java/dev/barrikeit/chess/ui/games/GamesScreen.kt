@@ -74,7 +74,7 @@ private fun GamesPlaceholderCard(index: Int) {
 
 @Preview(showBackground = true, widthDp = 360, heightDp = 720)
 @Composable
-private fun GamesScreenPreview() {
+internal fun GamesScreenPreview() {
     ChessTheme {
         GamesScreen()
     }

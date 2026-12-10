@@ -1,9 +1,9 @@
 package dev.barrikeit.chess.api.auth
 
+import retrofit2.Response
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
-import retrofit2.Response
 
 /** Outcome of an auth call: either [Success] with a payload, or [Failure] with a message to show. */
 sealed interface AuthResult<out T> {
