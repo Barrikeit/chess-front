@@ -9,38 +9,36 @@ import retrofit2.http.POST
 /**
  * Retrofit binding for the backend authentication endpoints (`/auth`).
  *
- * The `app-called-service` and `Authorization` headers are added globally by the OkHttp
- * interceptors (see NetworkModule), so individual calls only declare the headers unique to them
- * (e.g. `refresh-token` on refresh).
+ * These calls use their own HTTP client (see NetworkModule): it adds the `app-called-service`
+ * header, but never an `Authorization` one, and never renews the session.
  */
 interface AuthApi {
 
-    /**
-     * Registers a new user. On success the backend returns a verification token in
-     * [ApiResponse.content]; the account must be verified (via email) before it can log in.
-     */
+    /** Registers a new user. The backend emails a code that must be given to [verify] before login. */
     @POST("auth/register")
-    suspend fun register(@Body body: RegisterRequest): Response<ApiResponse<String>>
+    suspend fun register(@Body body: RegisterRequest): Response<Unit>
+
+    /** Enables the account with the code from the email. */
+    @POST("auth/verify")
+    suspend fun verify(@Body body: VerifyRequest): Response<Unit>
+
+    /** Emails a new code. Answers the same whether or not the account exists or needs one. */
+    @POST("auth/verify/resend")
+    suspend fun resendCode(@Body body: ResendCodeRequest): Response<Unit>
 
     /** Authenticates a user and returns a JWT access/refresh token pair. */
     @POST("auth/login")
     suspend fun login(@Body body: LoginRequest): Response<ApiResponse<JwtResponse>>
 
-    /**
-     * Exchanges the refresh token for a new access/refresh pair. The current (possibly expired)
-     * access token is sent in the `Authorization` header by [AuthInterceptor]; the refresh token
-     * is sent here in the backend's `refresh-token` header.
-     */
+    /** Exchanges the refresh token for a new access/refresh pair. The old pair stops working. */
     @POST("auth/refresh")
     suspend fun refresh(
         @Header(BackendConfig.HEADER_REFRESH_TOKEN) refreshToken: String,
     ): Response<ApiResponse<JwtResponse>>
 
-    /** Revokes the current session (Authorization header added by the interceptor). */
+    /** Revokes the session [refreshToken] belongs to. */
     @POST("auth/logout")
-    suspend fun logout(): Response<ApiResponse<Unit>>
-
-    /** Validates the current session and returns user info. */
-    @POST("auth/check")
-    suspend fun checkSession(): Response<ApiResponse<JwtResponse>>
+    suspend fun logout(
+        @Header(BackendConfig.HEADER_REFRESH_TOKEN) refreshToken: String,
+    ): Response<Unit>
 }

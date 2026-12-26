@@ -49,9 +49,7 @@ class AccountViewModel @Inject constructor(
 
     /** Signs out (revokes the session server-side when possible) then invokes [onSignedOut]. */
     fun signOut(onSignedOut: () -> Unit) {
-        viewModelScope.launch {
-            authRepository.logout()
-            onSignedOut()
-        }
+        authRepository.logout()
+        onSignedOut()
     }
 }

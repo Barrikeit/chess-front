@@ -49,6 +49,7 @@ class MainActivity : ComponentActivity() {
                     Navigation(
                         navController = navController,
                         startLoggedIn = ready.loggedIn,
+                        sessionExpired = splashViewModel.sessionExpired,
                     )
                     // First composition of the real content is done — release the splash.
                     LaunchedEffect(Unit) { uiReady = true }

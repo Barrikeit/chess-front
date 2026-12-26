@@ -11,11 +11,14 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.unit.IntOffset
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -32,6 +35,7 @@ import dev.barrikeit.chess.ui.preview.rememberIsDebuggable
 import dev.barrikeit.chess.ui.settings.about.ServerStatusScreen
 import dev.barrikeit.chess.ui.settings.account.AccountScreen
 import dev.barrikeit.chess.ui.settings.auth.AuthScreen
+import kotlinx.coroutines.flow.StateFlow
 
 /** Critically damped: a screen change is a tap, not a throw, so nothing overshoots. */
 private val ScreenSpring = spring<IntOffset>(
@@ -53,6 +57,7 @@ private fun AnimatedContentTransitionScope<NavBackStackEntry>.isAuthSwitch(): Bo
 fun Navigation(
     navController: NavHostController,
     startLoggedIn: Boolean = false,
+    sessionExpired: StateFlow<Boolean>,
 ) {
     NavHost(
         navController = navController,
@@ -183,6 +188,16 @@ fun Navigation(
                 transitionSettled = isSettled(),
                 onBack = { navController.popBackStack() },
             )
+        }
+    }
+
+    // After the NavHost, which has to set the graph first. The login screen says what happened.
+    val expired by sessionExpired.collectAsStateWithLifecycle()
+    LaunchedEffect(expired) {
+        if (expired) {
+            navController.navigate(Screen.AuthScreen.route) {
+                popUpTo(navController.graph.id) { inclusive = true }
+            }
         }
     }
 }

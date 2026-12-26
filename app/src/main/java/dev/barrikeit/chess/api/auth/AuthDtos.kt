@@ -21,6 +21,17 @@ data class RegisterRequest(
     val password: String,
 )
 
+/** Body for `POST /auth/verify`: the 6-digit [code] from the email. */
+data class VerifyRequest(
+    val username: String,
+    val code: String,
+)
+
+/** Body for `POST /auth/verify/resend`. */
+data class ResendCodeRequest(
+    val username: String,
+)
+
 /** Backend response envelope. */
 data class ApiResponse<T>(
     val status: String? = null,

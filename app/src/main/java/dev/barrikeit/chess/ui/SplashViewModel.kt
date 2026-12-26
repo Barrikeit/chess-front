@@ -35,6 +35,9 @@ class SplashViewModel @Inject constructor(
     private val _startState = MutableStateFlow<StartState>(StartState.Loading)
     val startState: StateFlow<StartState> = _startState.asStateFlow()
 
+    /** The server ended the session: whatever is on screen must give way to the login screen. */
+    val sessionExpired: StateFlow<Boolean> = repository.sessionExpired
+
     init {
         viewModelScope.launch {
             val loggedIn = repository.isLoggedIn

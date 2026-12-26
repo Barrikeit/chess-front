@@ -1,5 +1,6 @@
 package dev.barrikeit.chess.ui.settings.auth
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -11,6 +12,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -61,6 +64,7 @@ import dev.barrikeit.chess.ui.theme.MainColorPalette
 /**
  * Sign in / sign up landing screen. Toggles between a login and a registration form, validates
  * input against the backend rules, and calls [onAuthenticated] once a session is established.
+ * An account that isn't verified yet gets the verify step ([VerifyContent]) instead of the forms.
  */
 @Composable
 fun AuthScreen(
@@ -78,6 +82,18 @@ fun AuthScreen(
         if (viewModel.alreadyLoggedIn) onAuthenticated()
     }
 
+    if (state.verifying != null) {
+        BackHandler { viewModel.leaveVerify() }
+        VerifyContent(
+            state = state,
+            onCodeChange = viewModel::onCodeChange,
+            onVerify = viewModel::verify,
+            onResend = viewModel::resendCode,
+            onLeave = viewModel::leaveVerify,
+        )
+        return
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -88,6 +104,7 @@ fun AuthScreen(
                 .fillMaxSize()
                 .statusBarsPadding()
                 .navigationBarsPadding()
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -294,7 +311,7 @@ private fun ToggleSegment(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AuthField(
+internal fun AuthField(
     value: String,
     onValueChange: (String) -> Unit,
     label: String,
@@ -321,7 +338,11 @@ private fun AuthField(
                 imeAction = imeAction,
             ),
             keyboardActions = KeyboardActions(
-                onDone = { onImeAction() },
+                onDone = {
+                    onImeAction()
+                    // Puts the keyboard away: it would cover the answer.
+                    defaultKeyboardAction(ImeAction.Done)
+                },
             ),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedTextColor = MainColorPalette.headings,
@@ -336,7 +357,7 @@ private fun AuthField(
             ),
             modifier = Modifier.fillMaxWidth(),
         )
-        Box(modifier = Modifier.height(20.dp)) {
+        Box(modifier = Modifier.heightIn(min = 20.dp)) {
             if (error != null) {
                 Text(
                     text = error,

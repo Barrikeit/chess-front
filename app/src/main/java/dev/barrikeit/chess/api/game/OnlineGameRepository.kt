@@ -2,13 +2,16 @@ package dev.barrikeit.chess.api.game
 
 import com.google.gson.Gson
 import com.google.gson.JsonParser
-import dev.barrikeit.chess.api.auth.ApiResponse
+import dev.barrikeit.chess.api.auth.AuthRepository
 import dev.barrikeit.chess.api.auth.AuthResult
 import dev.barrikeit.chess.api.auth.TokenStore
 import dev.barrikeit.chess.api.challenge.ChallengeApi
 import dev.barrikeit.chess.api.challenge.ChallengeRequest
 import dev.barrikeit.chess.api.challenge.ChallengeResponse
 import dev.barrikeit.chess.api.network.BackendConfig
+import dev.barrikeit.chess.api.network.apiCall
+import dev.barrikeit.chess.api.network.content
+import dev.barrikeit.chess.api.network.orThrow
 import dev.barrikeit.chess.api.ws.ChessStompClient
 import dev.barrikeit.chess.api.ws.StompEvent
 import kotlinx.coroutines.CoroutineScope
@@ -25,7 +28,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
-import retrofit2.Response
 import timber.log.Timber
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
@@ -58,6 +60,7 @@ class OnlineGameRepository @Inject constructor(
     private val stomp: ChessStompClient,
     private val challenges: ChallengeApi,
     private val tokenStore: TokenStore,
+    auth: AuthRepository,
 ) {
     private val gson = Gson()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -77,6 +80,8 @@ class OnlineGameRepository @Inject constructor(
 
     init {
         scope.launch { stomp.events.collect(::onStompEvent) }
+        // The next account must not play over this one's connection.
+        auth.onSessionEnd(::disconnect)
     }
 
     // ---------------------------------------------------------------- connection
@@ -87,6 +92,7 @@ class OnlineGameRepository @Inject constructor(
      */
     suspend fun connect(): Boolean = connectLock.withLock {
         if (!stomp.isConnected) {
+            if (!renewSession()) return@withLock false
             val outcome = withTimeoutOrNull(CONNECT_TIMEOUT_MS) {
                 coroutineScope {
                     // Listen before opening, or a fast CONNECTED would be missed.
@@ -108,6 +114,16 @@ class OnlineGameRepository @Inject constructor(
             watchedGame?.let { subscribe("${BackendConfig.STOMP_TOPIC_PREFIX}/games/$it") }
         }
         true
+    }
+
+    /**
+     * Makes sure the access token still works, since the socket can't renew it: any REST call does
+     * on its way. Returns false if nobody is signed in (any more).
+     */
+    private suspend fun renewSession(): Boolean {
+        if (username == null) return false
+        activeGameId()
+        return username != null
     }
 
     fun disconnect() {
@@ -151,11 +167,11 @@ class OnlineGameRepository @Inject constructor(
 
     // ---------------------------------------------------------------- seeks (REST)
 
-    suspend fun openSeeks(timeControl: String): AuthResult<List<ChallengeResponse>> = call {
+    suspend fun openSeeks(timeControl: String): AuthResult<List<ChallengeResponse>> = apiCall {
         challenges.findOpen(categoryOf(timeControl)).content().orEmpty()
     }
 
-    suspend fun createSeek(timeControl: String): AuthResult<ChallengeResponse> = call {
+    suspend fun createSeek(timeControl: String): AuthResult<ChallengeResponse> = apiCall {
         challenges.create(ChallengeRequest(timeControl)).content()
             ?: throw IOException("Empty server response")
     }
@@ -165,18 +181,17 @@ class OnlineGameRepository @Inject constructor(
      * board. The server allows one open seek per player, so a stale one would block a new search.
      */
     suspend fun cancelStaleSeeks(me: String) {
-        val mine = (call { challenges.findMine().content().orEmpty() } as? AuthResult.Success)?.data ?: return
+        val mine = (apiCall { challenges.findMine().content().orEmpty() } as? AuthResult.Success)?.data ?: return
         mine.filter { it.opponent == null && it.creator.equals(me, ignoreCase = true) }
             .forEach { it.id?.let { id -> cancelSeek(id) } }
     }
 
     /** The id of the game I'm in right now (a closed app, a dropped connection), if there is one. */
     suspend fun activeGameId(): String? =
-        (call { challenges.findActiveGame().content()?.id } as? AuthResult.Success)?.data
+        (apiCall { challenges.findActiveGame().content()?.id } as? AuthResult.Success)?.data
 
-    suspend fun cancelSeek(id: String): AuthResult<Unit> = call {
-        val response = challenges.cancel(id)
-        if (!response.isSuccessful) throw ServerRefusal(response.failure())
+    suspend fun cancelSeek(id: String): AuthResult<Unit> = apiCall {
+        challenges.cancel(id).orThrow()
     }
 
     // ---------------------------------------------------------------- incoming
@@ -220,32 +235,6 @@ class OnlineGameRepository @Inject constructor(
     // ---------------------------------------------------------------- helpers
 
     private class MoveBody(val from: String, val to: String, val promotion: String?)
-
-    private class ServerRefusal(message: String) : Exception(message)
-
-    private inline fun <T> call(block: () -> T): AuthResult<T> =
-        try {
-            AuthResult.Success(block())
-        } catch (e: ServerRefusal) {
-            AuthResult.Failure(e.message.orEmpty())
-        } catch (e: IOException) {
-            AuthResult.Failure("Can't reach the server. Check your connection.")
-        } catch (e: Exception) {
-            AuthResult.Failure(e.message ?: "Something went wrong")
-        }
-
-    /** The payload of a successful response, or a [ServerRefusal] carrying the server's message. */
-    private fun <T> Response<ApiResponse<T>>.content(): T? {
-        if (!isSuccessful) throw ServerRefusal(failure())
-        return body()?.content
-    }
-
-    private fun Response<*>.failure(): String {
-        if (code() == 401) return "Your session has expired. Sign in again."
-        val raw = errorBody()?.string().orEmpty()
-        val message = runCatching { gson.fromJson(raw, ApiResponse::class.java).message }.getOrNull()
-        return message?.takeIf { it.isNotBlank() } ?: "Request failed (${code()})"
-    }
 
     companion object {
         private const val TAG = "OnlineGame"
