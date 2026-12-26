@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">AjedrezIllo</string>
+    <string name="app_name">Ajedrezillo</string>
 
     <string name="action_previous_move">Previous move</string>
     <string name="action_next_move">Next move</string>
@@ -38,4 +38,33 @@
     <string name="gameStatus_draw">DRAW</string>
     <string name="gameStatus_draw_by_repetition">DRAW BY REPETITION</string>
     <string name="gameStatus_insufficient_material">INSUFFICIENT MATERIAL</string>
+
+    <string name="match_searching">Finding an opponent</string>
+    <string name="match_found">Match found</string>
+    <string name="match_failed">Couldn\'t start the game</string>
+    <string name="match_you">You</string>
+    <string name="match_versus">VS</string>
+    <string name="match_plays_white">plays White</string>
+    <string name="match_plays_black">plays Black</string>
+
+    <string name="online_opponent">Opponent</string>
+    <string name="online_draw_short">Draw</string>
+    <string name="online_draw_offered_short">Offered</string>
+    <string name="online_draw_offered">%1$s offers a draw</string>
+    <string name="online_draw_accept">Accept</string>
+    <string name="online_draw_decline">Decline</string>
+    <string name="online_reconnecting">Reconnecting…</string>
+    <string name="online_you_won">You won</string>
+    <string name="online_you_lost">You lost</string>
+    <string name="online_draw">Draw</string>
+    <string name="online_rematch">Rematch</string>
+    <string name="online_rematch_accept">Accept rematch</string>
+    <string name="online_rematch_waiting">Waiting for %1$s…</string>
+    <string name="online_new_opponent">New opponent</string>
+    <string name="online_leave_confirm">Resign and leave</string>
+    <string name="online_leave_keep">Leave and resume later</string>
+    <string name="online_you_tag">You</string>
+    <string name="online_turn_description">%1$s to move</string>
+    <string name="match_rated">Rated</string>
+    <string name="home_resume_game">Resume game</string>
 </resources>

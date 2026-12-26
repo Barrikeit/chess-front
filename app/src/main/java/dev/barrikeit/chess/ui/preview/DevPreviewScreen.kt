@@ -34,7 +34,9 @@ import dev.barrikeit.chess.ui.common.SecondaryButtonPreview
 import dev.barrikeit.chess.ui.common.StatusBar
 import dev.barrikeit.chess.ui.common.TertiaryButtonPreview
 import dev.barrikeit.chess.ui.games.BotGameBodyPreview
+import dev.barrikeit.chess.ui.games.DrawOfferBarPreview
 import dev.barrikeit.chess.ui.games.LocalGameBodyPreview
+import dev.barrikeit.chess.ui.games.ResultPanelPreview
 import dev.barrikeit.chess.ui.games.components.ActionItemPreview
 import dev.barrikeit.chess.ui.games.components.BoardCheckmatePreview
 import dev.barrikeit.chess.ui.games.components.BoardFlippedPreview
@@ -162,6 +164,13 @@ private val sections = listOf(
             PreviewEntry("Feedback bubble") { FeedbackBubblePreview() },
             PreviewEntry("Puzzle nav bar") { PuzzleNavBarPreview() },
             PreviewEntry("Nav item") { NavItemPreview() },
+        ),
+    ),
+    PreviewSection(
+        "Online game",
+        listOf(
+            PreviewEntry("Result panel") { ResultPanelPreview() },
+            PreviewEntry("Draw offer bar") { DrawOfferBarPreview() },
         ),
     ),
     PreviewSection(

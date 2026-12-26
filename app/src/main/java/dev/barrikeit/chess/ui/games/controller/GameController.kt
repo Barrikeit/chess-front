@@ -24,6 +24,19 @@ class GameController(
     private val gameSnapshotState: GameSnapshotState
         get() = gameScreenState.gameState.currentSnapshotState
 
+    /**
+     * Online play: when set, only this side can be moved from this device. The other side's moves
+     * arrive through [applyRemoteMove]. Null (the default) lets whoever is to move play.
+     */
+    var playerSide: Side? = null
+
+    /** Called with every move made on the board by the user (not with [applyRemoteMove]'s). */
+    var onMoveMade: ((BoardMove) -> Unit)? = null
+
+    private var applyingRemoteMove = false
+
+    private fun isPlayersTurn() = playerSide == null || playerSide == gameSnapshotState.turn
+
     val toMove: Side
         get() = gameSnapshotState.turn
 
@@ -46,7 +59,7 @@ class GameController(
         square(this).hasPiece(gameSnapshotState.turn)
 
     fun onClick(position: Position) {
-        if (gameSnapshotState.gameStatus != GameStatus.IN_PROGRESS)
+        if (gameSnapshotState.gameStatus != GameStatus.IN_PROGRESS || !isPlayersTurn())
             return
         // While browsing history (not at the latest move) the board is read-only.
         if (gameScreenState.gameState.hasNextIndex)
@@ -63,6 +76,7 @@ class GameController(
     /** Whether the piece on [position] can be picked up: it's yours, it's your turn, game live. */
     fun canDrag(position: Position): Boolean =
         gameSnapshotState.gameStatus == GameStatus.IN_PROGRESS &&
+                isPlayersTurn() &&
                 !gameScreenState.gameState.hasNextIndex &&
                 position.hasOwnPiece()
 
@@ -95,6 +109,30 @@ class GameController(
         setGameScreenState?.invoke(
             GameScreenEventHandler(gameScreenState, GameScreenEvent.ApplyMove(boardMove))
         )
+        if (!applyingRemoteMove) onMoveMade?.invoke(boardMove)
+    }
+
+    /**
+     * Plays a move that happened elsewhere (the opponent's, as the server reports it), jumping to
+     * the latest position first if the user was browsing the history. [promotion] is the piece a
+     * pawn turns into. Returns false if the move isn't legal here, i.e. we are out of sync.
+     */
+    fun applyRemoteMove(from: Position, to: Position, promotion: Piece? = null): Boolean {
+        if (gameScreenState.gameState.hasNextIndex) {
+            goToMove(gameScreenState.gameState.states.lastIndex - 1)
+        }
+        val candidates = gameSnapshotState.legalMovesFrom(from).filter { it.to == to }
+        val move = when {
+            promotion == null -> candidates.singleOrNull()
+            else -> candidates.find { (it.consequence as? Promotion)?.piece?.let { p -> p::class == promotion::class } == true }
+        } ?: return false
+        applyingRemoteMove = true
+        try {
+            applyMove(move)
+        } finally {
+            applyingRemoteMove = false
+        }
+        return true
     }
 
     fun moves(): List<BoardMove> {

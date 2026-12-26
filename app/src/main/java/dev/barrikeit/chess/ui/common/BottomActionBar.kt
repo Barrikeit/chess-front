@@ -93,7 +93,7 @@ fun BottomActionBar(
         // Grows up from the toggle that opened it, and closes faster than it opens: the system is
         // responding there, not the user deciding.
         AnimatedVisibility(
-            visible = expanded,
+            visible = expanded && options.isNotEmpty(),
             enter = expandVertically(
                 animationSpec = spring(
                     dampingRatio = Spring.DampingRatioNoBouncy,
@@ -126,10 +126,13 @@ fun BottomActionBar(
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SquareToggle(
-                icon = if (expanded) Icons.Filled.Close else triggerIcon,
-                onClick = { expanded = !expanded },
-            )
+            // Without options there is nothing to choose: the primary action stands alone.
+            if (options.isNotEmpty()) {
+                SquareToggle(
+                    icon = if (expanded) Icons.Filled.Close else triggerIcon,
+                    onClick = { expanded = !expanded },
+                )
+            }
             PrimaryButton(
                 text = primaryText,
                 onClick = {

@@ -18,7 +18,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -71,7 +70,6 @@ fun ScreenTitleBar(
             Text(
                 text = title,
                 style = AppTypography.heading2,
-                fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
@@ -113,7 +111,7 @@ internal fun ScreenTitleBarPreview() {
 @Composable
 internal fun ScreenTitleBarMultiItemPreview() {
     ChessTheme {
-        ScreenTitleBar(title = "AjedrezIllo", leading = {
+        ScreenTitleBar(title = "Ajedrezillo", leading = {
             ProfileAvatar(onClick = {}, background = MainColorPalette.green)
             Icon(
                 painter = painterResource(id = R.drawable.ic_queen_black),

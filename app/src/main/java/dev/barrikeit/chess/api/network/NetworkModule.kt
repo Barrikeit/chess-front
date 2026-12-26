@@ -6,6 +6,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dev.barrikeit.chess.api.auth.AuthApi
 import dev.barrikeit.chess.api.auth.TokenStore
+import dev.barrikeit.chess.api.challenge.ChallengeApi
 import dev.barrikeit.chess.api.info.VersionApi
 import dev.barrikeit.chess.api.user.UserApi
 import okhttp3.OkHttpClient
@@ -50,6 +51,10 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideUserApi(retrofit: Retrofit): UserApi = retrofit.create(UserApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideChallengeApi(retrofit: Retrofit): ChallengeApi = retrofit.create(ChallengeApi::class.java)
 
     @Provides
     @Singleton

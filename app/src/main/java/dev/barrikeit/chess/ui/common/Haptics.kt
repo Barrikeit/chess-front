@@ -27,6 +27,9 @@ class Haptics(private val feedback: HapticFeedback) {
     /** The game ended decisively. */
     fun gameOver() = feedback.performHapticFeedback(HapticFeedbackType.Confirm)
 
+    /** An opponent was found for an online game. */
+    fun matchFound() = feedback.performHapticFeedback(HapticFeedbackType.Confirm)
+
     /** An action that needs a second tap, or a drop that isn't allowed. */
     fun reject() = feedback.performHapticFeedback(HapticFeedbackType.Reject)
 }

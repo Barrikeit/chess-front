@@ -20,10 +20,10 @@ class ServerStatusRepository @Inject constructor(
     private val api: VersionApi,
 ) {
     suspend fun restStatus(): ServerStatus =
-        fetch("REST server (generic-rest)", BackendConfig.REST_VERSION_URL)
+        fetch("REST server (chess-rest)", BackendConfig.REST_VERSION_URL)
 
     suspend fun wsStatus(): ServerStatus =
-        fetch("WebSocket server (generic-ws)", BackendConfig.WS_VERSION_URL)
+        fetch("WebSocket server (chess-ws)", BackendConfig.WS_VERSION_URL)
 
     private suspend fun fetch(label: String, url: String): ServerStatus =
         try {

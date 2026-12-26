@@ -10,8 +10,12 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.unit.IntOffset
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -20,6 +24,8 @@ import dev.barrikeit.chess.ui.games.BotGameScreen
 import dev.barrikeit.chess.ui.games.GameScreen
 import dev.barrikeit.chess.ui.games.GameScreenViewModel
 import dev.barrikeit.chess.ui.games.LocalGameScreen
+import dev.barrikeit.chess.ui.games.online.OnlineGameViewModel
+import dev.barrikeit.chess.ui.main.ActiveGameViewModel
 import dev.barrikeit.chess.ui.main.MainScreen
 import dev.barrikeit.chess.ui.preview.DevPreviewScreen
 import dev.barrikeit.chess.ui.preview.rememberIsDebuggable
@@ -101,7 +107,18 @@ fun Navigation(
         composable(
             route = Screen.MainScreen.route,
         ) {
+            // Asked again every time Home comes back to the front: the game may have ended since.
+            val activeGame: ActiveGameViewModel = hiltViewModel()
+            val lifecycleOwner = LocalLifecycleOwner.current
+            DisposableEffect(lifecycleOwner) {
+                val observer = LifecycleEventObserver { _, event ->
+                    if (event == Lifecycle.Event.ON_RESUME) activeGame.refresh()
+                }
+                lifecycleOwner.lifecycle.addObserver(observer)
+                onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+            }
             MainScreen(
+                hasActiveGame = activeGame.hasActiveGame,
                 onPlay = { navController.navigate(Screen.GameScreen.route) },
                 onOpenLocalGame = { navController.navigate(Screen.LocalGameScreen.route) },
                 onOpenBotGame = { navController.navigate(Screen.BotGameScreen.route) },
@@ -140,7 +157,7 @@ fun Navigation(
         composable(
             route = Screen.GameScreen.route,
         ) {
-            val viewModel: GameScreenViewModel = hiltViewModel()
+            val viewModel: OnlineGameViewModel = hiltViewModel()
             GameScreen(
                 viewModel = viewModel,
                 transitionSettled = isSettled(),
